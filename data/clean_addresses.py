@@ -5,11 +5,17 @@ into Street Address, Unit, Village/City, State, and Zip Code columns.
 "Full Address" comes in one of two shapes:
   "<street>, <village>, <state> <zip>"
   "<street>, Unit <unit>, <village>, <state> <zip>"
+Usage:
+    python3 clean_addresses.py <raw_export.csv> [output.csv]
+
+If output.csv is omitted, writes Newton_ISD_cleaned.csv next to this script.
 """
 import csv
+import os
+import sys
 
-INPUT_PATH = "/root/.claude/uploads/d2770661-794e-547a-b4f7-5718f4e3a51c/0ac4112d-Newton_ISD-Monthly_Report_for_Website_detail_export.csv"
-OUTPUT_PATH = "/tmp/claude-0/-home-user-NewtonHydrants/d2770661-794e-547a-b4f7-5718f4e3a51c/scratchpad/Newton_ISD_cleaned.csv"
+DATA_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_OUTPUT_PATH = os.path.join(DATA_DIR, "Newton_ISD_cleaned.csv")
 
 
 def split_address(full_address):
@@ -30,7 +36,13 @@ def split_address(full_address):
 
 
 def main():
-    with open(INPUT_PATH, newline="", encoding="utf-8-sig") as f_in:
+    if len(sys.argv) < 2:
+        print("Usage: python3 clean_addresses.py <raw_export.csv> [output.csv]")
+        sys.exit(1)
+    input_path = sys.argv[1]
+    output_path = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_OUTPUT_PATH
+
+    with open(input_path, newline="", encoding="utf-8-sig") as f_in:
         reader = csv.DictReader(f_in)
         fieldnames = reader.fieldnames
         addr_idx = fieldnames.index("Full Address")
@@ -51,12 +63,12 @@ def main():
             new_row["Zip Code"] = zip_code
             rows_out.append(new_row)
 
-    with open(OUTPUT_PATH, "w", newline="", encoding="utf-8") as f_out:
+    with open(output_path, "w", newline="", encoding="utf-8") as f_out:
         writer = csv.DictWriter(f_out, fieldnames=new_fieldnames)
         writer.writeheader()
         writer.writerows(rows_out)
 
-    print(f"Wrote {len(rows_out)} rows to {OUTPUT_PATH}")
+    print(f"Wrote {len(rows_out)} rows to {output_path}")
 
 
 if __name__ == "__main__":
