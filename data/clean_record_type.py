@@ -11,13 +11,20 @@ Record Type.
 Generic types with no category (e.g. "Building Permit - Application",
 "Building Permit Application") are left untouched, since there is nothing
 for them to merge with.
+
+Usage:
+    python3 clean_record_type.py [path/to/Newton_ISD_geocoded.csv]
+
+Edits the file in place. Defaults to Newton_ISD_geocoded.csv next to this
+script if no path is given.
 """
 import csv
 import os
 import re
+import sys
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-IN_PATH = os.path.join(DATA_DIR, "Newton_ISD_geocoded.csv")
+DEFAULT_IN_PATH = os.path.join(DATA_DIR, "Newton_ISD_geocoded.csv")
 
 CATEGORY_APPLICATION_RE = re.compile(r"^(.+ - .+) Application$")
 
@@ -30,7 +37,9 @@ def clean_record_type(record_type):
 
 
 def main():
-    with open(IN_PATH, newline="", encoding="utf-8") as f:
+    in_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IN_PATH
+
+    with open(in_path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         fieldnames = reader.fieldnames
         rows = list(reader)
@@ -43,7 +52,7 @@ def main():
             changed[before] = changed.get(before, 0) + 1
             r["Record Type"] = after
 
-    with open(IN_PATH, "w", newline="", encoding="utf-8") as f:
+    with open(in_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
